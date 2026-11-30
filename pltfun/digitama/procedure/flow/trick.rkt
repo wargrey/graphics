@@ -17,7 +17,7 @@
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define #:forall (In)
-  plt-flow-input-desc : (case-> [Any -> String]
+  plt-flow-input-desc : (case-> [Any -> Geo-Rich-Text]
                                 [In (U Geo-Option-Rich-Text (-> In (U Void Geo-Rich-Text))) -> Geo-Rich-Text])
   (case-lambda
     [(v alt-in)
@@ -26,10 +26,11 @@
            [(and alt-in) alt-in]
            [else (plt-flow-input-desc v)])]
     [(v)
-     (pretty-format #:mode (if (char? v) 'write 'display)
-                    (cond [(port? v) (object-name v)]
-                          [(void? v) ""]
-                          [else v]))]))
+     (cond [(rich-datum<%>? v) v]
+           [else (pretty-format #:mode (if (char? v) 'write 'display)
+                                (cond [(port? v) (object-name v)]
+                                      [(void? v) ""]
+                                      [else v]))])]))
 
 (define #:forall (In Out)
   plt-flow-output-desc : (case-> [Any -> Geo-Rich-Text]

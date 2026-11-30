@@ -37,6 +37,10 @@
    (λ [[x : Real]] (sin (+ x (* n 0.4))))
    (string->symbol (format "sin(φ+~a)" (* n 4/10)))))
 
+(define (sin.deg [deg : Real]) : Real (sin (~rad deg 'deg)))
+(define (cos.deg [deg : Real]) : Real (cos (~rad deg 'deg)))
+(define (tan.deg [deg : Real]) : Real (tan (~rad deg 'deg)))
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define vtree : (Listof Plot-Visualizer)
   (list (function #:color grey #:dash 'long-dash values #:label #false)
@@ -68,6 +72,16 @@
    #:y-label "ψ"
    (for/list : (Listof Plot-Visualizer) ([i (in-range 10)])
      (function (sin+n i) #false #false -1 +1)))
+
+  (plot-cartesian
+   #:y-ticks (plot-real-ticks*)
+   #:y-range (cons 0 1)
+   #:height 300.0
+   #:x-label "x"
+   #:y-label "y"
+   (function sin.deg 0 90)
+   (function cos.deg)
+   (function tan.deg 1 45))
 
   (plot-cartesian #:x-range (cons -1.5 1.5)
                   #:y-range (cons -1.5 1.5)

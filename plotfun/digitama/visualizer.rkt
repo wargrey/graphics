@@ -7,7 +7,7 @@
 (provide Plot:Curve plot:curve?)
 (provide Plot:Lines plot:lines? lines)
 (provide function polar parametric)
-(provide f:linear f:kx+b)
+(provide f:linear f:const f:kx+b f:=)
 (provide Plot:Scatter plot:scatter? points)
 (provide sticker)
 

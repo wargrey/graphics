@@ -113,9 +113,9 @@
                                 (-> Real (Option Real)))
   (lambda [xt yt alt-dx/dt alt-ddx/dtt alt-dy/dt alt-ddy/dtt]
     (define dx/dt (or alt-dx/dt (λ [[t : Real]] (df/dx xt t))))
-    (define dy/dt (or alt-dy/dt (λ [[t : Real]] (df/dx xt t))))
+    (define dy/dt (or alt-dy/dt (λ [[t : Real]] (df/dx yt t))))
     (define ddx/dtt (or alt-ddx/dtt (λ [[t : Real]] (ddf/dxx xt t))))
-    (define ddy/dtt (or alt-ddy/dtt (λ [[t : Real]] (ddf/dxx xt t))))
+    (define ddy/dtt (or alt-ddy/dtt (λ [[t : Real]] (ddf/dxx yt t))))
     
     (λ [[t : Real]]
       (define dx (dx/dt t))

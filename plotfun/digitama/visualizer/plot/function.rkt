@@ -2,8 +2,10 @@
 
 (provide (all-defined-out))
 (provide (rename-out [f:linear f:kx+b]))
+(provide (rename-out [f:const f:=]))
 
 (require racket/format)
+(require racket/symbol)
 
 (require geofun/digitama/base)
 (require geofun/digitama/self)
@@ -139,6 +141,54 @@
     
     (plot-visualizer linear-realize xrange yrange linear-range (and strk-color #true))))
 
+(define f:const
+  (lambda [#:id [id : (Option Symbol) #false]
+           #:label [label : (U False Geo-Rich-Text Plot:Mark 'name) 'name]
+           #:label-position [at-frac : Real (default-plot-visualizer-label-position)]
+           #:label-position-range [rng-frac : (Pairof Real Real) (default-plot-visualizer-label-position-range)]
+           #:label-placement [placement : Plot-Visualizer-Label-Placement (default-plot-visualizer-label-placement)]
+           #:color [strk-color : (Option Color) #false]
+           #:width [strk-width : (Option Real) #false]
+           #:opacity [opacity : (Option Real) #false]
+           #:dash [strk-dash : (Option Stroke-Dash+Offset) #false]
+           #:%.lf [%.lf : Natural 2]
+           [y : Complex]
+           [maybe-xmin : (Option Real) #false] [maybe-xmax : (Option Real) #false]
+           [maybe-ymin : (Option Real) #false] [maybe-ymax : (Option Real) #false]] : Plot-Visualizer
+    (define-values (xrange yrange) (plot-range-normalize maybe-xmin maybe-xmax maybe-ymin maybe-ymax))
+    (define fly : Flonum (real->double-flonum (real-part y)))
+    (define f : (-> Real Real) (procedure-rename (λ [[x : Real]] fly) (plot-const-name fly %.lf)))
+    
+    (define const-range : Plot-Visualizer-Data-Range
+      (lambda [xmin xmax]
+        (cons fly fly)))
+
+    (define linear-realize : Plot-Visualizer-Realize
+      (λ [idx total xmin xmax ymin ymax transform bg-color]
+        (define lft (transform (real->double-flonum xmin) fly))
+        (define rgt (transform (real->double-flonum xmax) fly))
+        (define width  (abs (real-part (- rgt lft))))
+        (define dynamic-angle : (-> Real (Option Real)) (plot-function-pin-angle 0 0 placement))
+
+        (define pen : Pen
+          (plot-desc-pen #:width strk-width #:dash strk-dash #:opacity opacity
+                         #:color (plot-select-pen-color strk-color idx bg-color)
+                         (default-plot-function-pen)))
+
+        (create-visualizer plot:curve
+                           #:with [id (geo-draw-curve pen #false)
+                                      (geo-shape-extent width 0.0 0.0 0.0)
+                                      (geo-shape-bleed pen #true #true)
+
+                                      #:position lft
+                                      #:color (pen-color pen)
+                                      #:label (plot-function-mark-guard f label [idx total xmin xmax fly fly at-frac rng-frac])
+                                      #:pin-angle dynamic-angle
+                                      #:gap-angle dynamic-angle]
+                           (list lft rgt))))
+    
+    (plot-visualizer linear-realize xrange yrange const-range (and strk-color #true))))
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define plot-function-range : (-> (-> Real (Option Number)) Positive-Index Plot-Visualizer-Data-Range)
   (let ([range-db : (Weak-HashTable Any (Pairof Real Real)) (make-weak-hash)])
@@ -163,3 +213,10 @@
              [else (format "y = ~ax ~a ~a"
                      (case K [("1") '||] [("-1") '-] [else K])
                      (if (< b 0.0) '- '+) B)])))))
+
+(define plot-const-name : (->* (Real Natural) (Symbol) Symbol)
+  (lambda [b %.lf [variable 'y]]
+    (string->symbol
+     (string-append (symbol->immutable-string variable)
+                    " = "
+                    (~r b #:precision %.lf)))))
