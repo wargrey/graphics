@@ -4,28 +4,19 @@
 (provide (all-from-out "flow/self.rkt"))
 (provide (all-from-out "flow/style.rkt"))
 
-(require digimon/struct)
-
 (require racket/symbol)
 (require racket/list)
 
-(require digimon/measure)
 (require digimon/sequence)
 
 (require diafun/flowchart)
 (require diafun/digitama/presets)
 (require diafun/digitama/track/dc)
-(require diafun/digitama/track/interface)
 (require diafun/digitama/block/interface)
-(require diafun/digitama/block/style)
-
-(require diafun/digitama/flowchart/self)
-(require diafun/digitama/flowchart/identifier)
 
 (require "flow/self.rkt")
 (require "flow/style.rkt")
 (require "flow/trick.rkt")
-(require "flow/customize.rkt")
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define plt-flow-read
@@ -147,18 +138,24 @@
       (define funcs (plt-flow-function-rename (cons f fs)))
       
       (if (or downward?)
-          (let ([out (for/fold ([v : T in])
-                               ([f (in-list funcs)]
-                                [idx (in-naturals)])
-                       (gomamon-move-down! self ystep (plt-flow-function->anchor f) (if (> idx 0) (plt-flow-output-desc v alt-out) in-desc))
-                       (f v))])
-            (gomamon-move-down! self ystep '<< (plt-flow-output-desc out alt-out)))
-          (let ([out (for/fold ([v : T in])
-                               ([f (in-list funcs)]
-                                [idx (in-naturals)])
-                       (gomamon-move-right! self xstep (plt-flow-function->anchor f) (if (> idx 0) (plt-flow-output-desc v alt-out) in-desc))
-                       (f v))])
-            (gomamon-move-right! self xstep '<< (plt-flow-output-desc out alt-out))))
+          (let* ([endstep (* ystep 0.75)]
+                 [out (for/fold ([v : T in])
+                                ([f (in-list funcs)]
+                                 [idx (in-naturals)])
+                        (if (> idx 0)
+                            (gomamon-move-down! self ystep (plt-flow-function->anchor f) (plt-flow-output-desc v alt-out))
+                            (gomamon-move-down! self endstep (plt-flow-function->anchor f) in-desc))
+                        (f v))])
+            (gomamon-move-down! self endstep '<< (plt-flow-output-desc out alt-out)))
+          (let* ([endstep (* xstep 0.75)]
+                 [out (for/fold ([v : T in])
+                                ([f (in-list funcs)]
+                                 [idx (in-naturals)])
+                        (if (> idx 0)
+                            (gomamon-move-right! self xstep (plt-flow-function->anchor f) (plt-flow-output-desc v alt-out))
+                            (gomamon-move-right! self endstep (plt-flow-function->anchor f) in-desc))
+                        (f v))])
+            (gomamon-move-right! self endstep '<< (plt-flow-output-desc out alt-out))))
       
       ((inst dia-track-flow* Flow-Track-Style Flow-Block-Style Flow-Block-Metadata)
        #:id id #:frame frame #:block-desc plt-flow-block-describe

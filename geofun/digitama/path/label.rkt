@@ -111,7 +111,8 @@
      (let ([label (geo:path:label-sticker self)]
            [maybe-distance (geo:path:label-distance self)]
            [adjust (geo:path:label-adjust-angle self)]
-           [rotate? (geo:path:label-rotate? self)])
+           [rotate? (geo:path:label-rotate? self)]
+           [distance0 4.0] #| TODO: deal with the stroke width |#)
        (define sticker : Geo
          (cond [(not rotate?) label]
                [(and adjust) (geo-rotate label (+ (angle dir) adjust))]
@@ -120,16 +121,16 @@
 
        (define distance : Flonum
          (cond [(or maybe-distance) (~distance maybe-distance (geo-height label))]
-               [(or rotate?) (* (geo-height label) (if (negative? (real-part dir)) -0.75 0.75))]
+               [(or rotate?) (+ (* (geo-height label) (if (negative? (real-part dir)) -1.0 1.0) 0.5) distance0)]
                [else (let*-values ([(lw lh) (geo-flsize label)]
                                    [(theta) (angle dir)])
-                       (* (let ([Re (real-part dir)])
-                            (cond [(positive? Re) 1.0]
-                                  [(zero? Re) (if (positive? (imag-part dir)) 1.0 -1.0)]
-                                  [else -1.0]))
-                          (magnitude (make-rectangular (* (max lw 16.0) (sin theta))
-                                                       (* lh (cos theta))))
-                          0.75))]))
+                       (+ (* (let ([Re (real-part dir)])
+                               (cond [(positive? Re) 1.0]
+                                     [(zero? Re) (if (positive? (imag-part dir)) 1.0 -1.0)]
+                                     [else -1.0]))
+                             (magnitude (make-rectangular (* 0.5 lw (abs (sin theta)))
+                                                          (* 0.5 lh (abs (cos theta))))))
+                          distance0))]))
      
        (values (geo-sticker->layer sticker (geo-perpendicular-point pos dir distance 0.0))
                distance))]
