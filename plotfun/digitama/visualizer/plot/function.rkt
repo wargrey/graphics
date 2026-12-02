@@ -46,13 +46,14 @@
     (define self-ddf/dxx : (-> Real (Option Real)) (or alt-ddf/dxx (λ [[x : Real]] (df/dx safe-f x))))
     
     (define function-realize : Plot-Visualizer-Realize
-      (λ [idx total xmin xmax ymin ymax transform bg-color]
-        (define samples : Positive-Index (geo-sample-count xmin xmax transform density))
-        (define xs : (Listof Real) (geo-linear-samples xmin xmax samples))
-        (define-values (dots x y width height)
+      (λ [idx total xmin0 xmax0 ymin ymax transform bg-color]
+        (define samples : Positive-Index (geo-sample-count xmin0 xmax0 transform density))
+        (define xs : (Listof Real) (geo-linear-samples xmin0 xmax0 samples))
+        (define-values (dots axmin axmax x y width height)
           (parameterize ([plot-sampling? #true])
             (with-handlers ([exn:fail? (λ [_] (~cartesian2ds safe-f xs ymin ymax transform))])
               (~cartesian2ds f xs ymin ymax transform))))
+        (define-values (xmin xmax) (values (or axmin xmin0) (or axmax xmax0)))
 
         (define dynamic-angle : (-> Real (Option Real))
           (plot-function-pin-angle self-df/dx self-ddf/dxx placement))

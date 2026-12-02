@@ -32,7 +32,8 @@
            (cons ymin ymax)))]))
 
 (define ~cartesian2ds : (case-> [(-> Real (Option Number)) (Listof Real) Real Real (-> Flonum Flonum Float-Complex)
-                                                           -> (Values (Listof Float-Complex) Flonum Flonum Nonnegative-Flonum Nonnegative-Flonum)]
+                                                           -> (Values (Listof Float-Complex) (Option Real) (Option Real)
+                                                                      Flonum Flonum Nonnegative-Flonum Nonnegative-Flonum)]
                                 [(Listof Complex) Real Real Real Real (-> Flonum Flonum Float-Complex)
                                                   -> (Values (Listof Float-Complex) Flonum Flonum Nonnegative-Flonum Nonnegative-Flonum)])
   (case-lambda
@@ -41,6 +42,8 @@
            [flmax (real->double-flonum ymax)])
        (let normalize ([xs : (Listof Real) xs]
                        [stod : (Listof Float-Complex) null]
+                       [xmin : (Option Real) #false]
+                       [xmax : (Option Real) #false]
                        [lx : Flonum +inf.0]
                        [ty : Flonum +inf.0]
                        [rx : Flonum -inf.0]
@@ -53,10 +56,12 @@
                    (let*-values ([(dot) (transform (real->double-flonum flx) fly)]
                                  [(scr-x scr-y) (values (real-part dot) (imag-part dot))])
                      (normalize rest (cons dot stod)
+                                (or xmin flx) flx
                                 (min lx scr-x) (min ty scr-y)
                                 (max rx scr-x) (max by scr-y)))
-                   (normalize rest (point2ds-nan-cons stod) lx ty rx by)))
-             (point2ds-rational-reverse stod lx ty rx by))))]
+                   (normalize rest (point2ds-nan-cons stod) xmin xmax lx ty rx by)))
+             (let-values ([(dots x y w h) (point2ds-rational-reverse stod lx ty rx by)])
+               (values dots xmin xmax x y w h)))))]
     [(pts xmin xmax ymin ymax transform)
      (let ([xflmin (real->double-flonum xmin)]
            [xflmax (real->double-flonum xmax)]
