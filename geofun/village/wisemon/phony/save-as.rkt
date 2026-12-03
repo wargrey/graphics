@@ -9,6 +9,7 @@
 (require racket/path)
 (require racket/list)
 (require racket/string)
+(require racket/symbol)
 
 (require digimon/dtrace)
 (require digimon/predicate)
@@ -26,7 +27,8 @@
   (lambda [module.rkt gformat .ext specs]
     (define ns (module->namespace module.rkt))
     (for/fold ([g-specs : Wisemon-Specification specs])
-              ([id (in-list (namespace-mapped-symbols ns))])
+              ([id (in-list (namespace-mapped-symbols ns))]
+               #:unless (string-prefix? (symbol->immutable-string id) "."))
       (define datum (namespace-variable-value id #false (λ _ #false) ns))
       (append g-specs
               (cond [(visual-object<%>? datum)

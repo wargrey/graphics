@@ -103,7 +103,7 @@
 (define plot-label
   (lambda [#:datum [datum : Any #false]
            #:shape [shape : Option-Geo-Marker #false]
-           #:at [x : Complex]
+           #:at [x : Complex +inf.0]
            #:parameter [param : (Option Real) #false]
            #:pin? [pin? : Boolean #true]
            #:pin-length [p-length : (Option Length+%) #false] #:pin-angle [p-angle : (Option Real) +nan.0]
