@@ -269,7 +269,10 @@
                  ([lbl (in-list (plot-axis-label-settings (plot-screen-axis-label-adjust y-label y-downards?)
                                                           (plot-screen-axis-label-adjust y-unit-desc y-downards?)
                                                           (plot-screen-axis-label-adjust y-desc y-downards?)
-                                                          yaxis-min yaxis-max (if (or label-at-axis?) (* em 0.618) (* em -0.5)) 'y))])
+                                                          yaxis-min yaxis-max (cond [(not label-at-axis?) (* em -0.85)]
+                                                                                    [(not y-downards?) (* em 0.45)]
+                                                                                    [else (* em 0.75)])
+                                                          'y))])
          (if (car lbl)
              (let ([lbl.geo (plot-y-axis-label (car lbl) label-font label-color (caddr lbl) (cadddr lbl) desc-font desc-color)])
                (case/eq (plot-axis-style-label-placement axis-style)

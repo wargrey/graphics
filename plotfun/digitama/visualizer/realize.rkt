@@ -35,9 +35,8 @@
 
     (define (update-pool! [self : Plot-Visualizer] [vself : Geo-Visualizer]) : Void
       (define vid (geo-id (if (geo? vself) vself (geo-sticker-self (car vself)))))
-      (unless (symbol-interned? vid)
-        (unless (plot-visualizer-skip-palette? self)
-          (hash-set! color-pool vid (geo:visualizer-color vself)))
+      (when (symbol-interned? vid)
+        (hash-set! color-pool vid (geo:visualizer-color vself))
         (when (plot:curve? vself)
           (hash-set! polyline-pool vid self))))
     
