@@ -2,8 +2,6 @@
 
 (provide (all-defined-out))
 
-(require digimon/measure)
-
 (require geofun/digitama/base)
 (require geofun/digitama/self)
 (require geofun/digitama/richtext/self)

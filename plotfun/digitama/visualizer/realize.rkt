@@ -27,9 +27,9 @@
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define plot-realize-all : (-> (Listof Plot-Visualizer) (Pairof Real Real) (Pairof Real Real)
-                               Plot-Position-Transform Palette-Index->Colors Palette-Color-Adapter (Option FlRGBA)
+                               Plot-Position-Transform Palette-Index->Colors Palette-Color-Adapter (Option FlRGBA) Boolean
                                (Listof Geo-Visualizer))
-  (lambda [visualizers xrange yrange origin-dot->pos palette chameleon bg-color]
+  (lambda [visualizers xrange yrange origin-dot->pos palette chameleon bg-color y-down?]
     (define color-pool ((inst make-hasheq Symbol FlRGBA)))
     (define polyline-pool ((inst make-hasheq Symbol Plot-Visualizer)))
 
@@ -42,6 +42,7 @@
     
     (parameterize ([default-plot-palette palette]
                    [default-plot-chameleon chameleon]
+                   [current-visualizer-y-down? y-down?]
                    [current-visualizer-color-pool color-pool]
                    [current-visualizer-polyline-pool polyline-pool])
       (let ([N (length visualizers)])

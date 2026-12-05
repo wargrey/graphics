@@ -2,7 +2,8 @@
 
 (provide (all-defined-out))
 (provide (rename-out [f:linear f:kx+b]))
-(provide (rename-out [f:const f:=]))
+(provide (rename-out [f:const f:=]
+                     [f:const y=]))
 
 (require racket/format)
 (require racket/symbol)

@@ -45,7 +45,7 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 (define plot-cartesian
   (lambda [#:id [id : (Option Symbol) #false]
-           #:y-down? [y-downards? : Boolean #false]
+           #:y-down? [y-dwards? : Boolean #false]
            #:O [chO : Char #\O]
            #:origin [maybe-origin : (Option Complex) #false]
            #:unit-length [maybe-unit : (Option (Pairable Length+%)) #false]
@@ -106,7 +106,7 @@
                                               yrel-scale))]))
 
     (define-values (y-neg-margin y-pos-margin)
-      (if (not y-downards?) (values y-neg-margin0 y-pos-margin0) (values y-pos-margin0 y-neg-margin0)))
+      (if (not y-dwards?) (values y-neg-margin0 y-pos-margin0) (values y-pos-margin0 y-neg-margin0)))
     (define-values (xtick-range xO xunit)
       (plot-axis-metrics  xview maybe-xorig  view-width maybe-xunit))
     (define-values (ytick-range yO yU yunit)
@@ -143,9 +143,9 @@
     ;   instead of calculating vertical positions of real points on screen.
     ; Whereas the `Origin` is the math concept, along with `xunit` and `yunit`,
     ;   make the actual transformation be simplified and elegant.
-    (define y-cart-transform : (-> Flonum Flonum) (if (not y-downards?) - values))
+    (define y-cart-transform : (-> Flonum Flonum) (if (not y-dwards?) - values))
     (define Origin : Float-Complex (make-rectangular (+ (* view-width xO) xtick-min) 0.0))
-    (define Oview : Float-Complex (+ Origin (flc-ri (+ (* view-height (if (not y-downards?) yO (- 1.0 yO))) ytick-min))))
+    (define Oview : Float-Complex (+ Origin (flc-ri (+ (* view-height (if (not y-dwards?) yO (- 1.0 yO))) ytick-min))))
 
     (define tick-pen : Pen (desc-stroke axis-pen #:width fltick-thickness #:color tick-color))
     (define-values (xdigit-position xdigit-anchor xmiror-anchor) (plot-axis-digit-position-values axis-style 'x))
@@ -166,8 +166,8 @@
                  (list the-M0 (gpp:point #\L (flc-ri (y-cart-transform flheight))))))
 
     (define em : Nonnegative-Flonum (font-metrics-ref digit-font 'em))
-    (define xdigit-offset : Float-Complex (flc-ri (* xdigit-position em (if (not y-downards?) -1.0 +1.0))))
-    (define xmiror-offset : Float-Complex (flc-ri (* xdigit-position em (if (not y-downards?) +1.0 -1.0))))
+    (define xdigit-offset : Float-Complex (flc-ri (* xdigit-position em (if (not y-dwards?) -1.0 +1.0))))
+    (define xmiror-offset : Float-Complex (flc-ri (* xdigit-position em (if (not y-dwards?) +1.0 -1.0))))
     (define ydigit-offset : Float-Complex (make-rectangular (* ydigit-position em) 0.0))
     (define ymiror-offset : Float-Complex (make-rectangular (* ydigit-position (- em)) 0.0))
     
@@ -199,8 +199,8 @@
                (>= (car xview) 0.0)
                (flnear? x-neg-margin 0.0))))
 
-    (define plots : (Listof Geo-Visualizer) (plot-realize-all visualizers xview yview origin-dot->pos palette chameleon bg-color))
-    (define-values (visible-pos visible-diag) (plot-diagonal* origin-dot->pos xtick-view ytick-view y-downards?))
+    (define plots : (Listof Geo-Visualizer) (plot-realize-all visualizers xview yview origin-dot->pos palette chameleon bg-color y-dwards?))
+    (define-values (visible-pos visible-diag) (plot-diagonal* origin-dot->pos xtick-view ytick-view y-dwards?))
     (define-values (visible-width visible-height) (values (abs (real-part visible-diag)) (abs (imag-part visible-diag))))
 
     (define zero : Geo
@@ -247,9 +247,9 @@
          (define-values (maybe-sticker gtick)
            (if (plot-tick-major? xtick)
                (values (xdigit->sticker id (plot-tick-desc xtick) digit-font digit-color)
-                       (plot-axis-xtick-sticker fltick-length (plot-axis-style-xtick-placement axis-style y-downards?) tick-pen))
+                       (plot-axis-xtick-sticker fltick-length (plot-axis-style-xtick-placement axis-style y-dwards?) tick-pen))
                (values 'minor
-                       (plot-axis-xtick-sticker fltick-sublen (plot-axis-style-xtick-placement axis-style y-downards?) tick-pen))))
+                       (plot-axis-xtick-sticker fltick-sublen (plot-axis-style-xtick-placement axis-style y-dwards?) tick-pen))))
 
          (cond [(not (flnear? xval 0.0))
                 (plot-axis-sticker-cons maybe-sticker xdigit-anchor (origin-dot->pos xval 0.0) xdigit-offset xticks xtick-min real-part xtick-max gtick)]
@@ -266,11 +266,11 @@
       (append
        ; y-axis's labels.
        (for/fold ([labels : (Listof (GLayerof Geo)) null])
-                 ([lbl (in-list (plot-axis-label-settings (plot-screen-axis-label-adjust y-label y-downards?)
-                                                          (plot-screen-axis-label-adjust y-unit-desc y-downards?)
-                                                          (plot-screen-axis-label-adjust y-desc y-downards?)
+                 ([lbl (in-list (plot-axis-label-settings (plot-screen-axis-label-adjust y-label y-dwards?)
+                                                          (plot-screen-axis-label-adjust y-unit-desc y-dwards?)
+                                                          (plot-screen-axis-label-adjust y-desc y-dwards?)
                                                           yaxis-min yaxis-max (cond [(not label-at-axis?) (* em -0.85)]
-                                                                                    [(not y-downards?) (* em 0.45)]
+                                                                                    [(not y-dwards?) (* em 0.45)]
                                                                                     [else (* em 0.75)])
                                                           'y))])
          (if (car lbl)

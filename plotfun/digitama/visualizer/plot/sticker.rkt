@@ -53,7 +53,7 @@
 
         (define xunit (real-part (plot-vxunit transform)))
         (define yunit (imag-part (plot-vyunit transform)))
-        (define adjusted-anchor (if (< yunit 0.0) (geo-anchor-vertical-flip anchor) anchor))
+        (define adjusted-anchor (if (< yunit 0.0) anchor (geo-anchor-vertical-flip anchor)))
 
         (and (sfl<= (real->double-flonum xmin) (real-part flpos) (real->double-flonum xmax))
              (sfl<= (real->double-flonum ymin) (imag-part flpos) (real->double-flonum ymax))

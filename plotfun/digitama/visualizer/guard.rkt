@@ -3,6 +3,8 @@
 (provide (all-defined-out))
 
 (require "interface.rkt")
+(require "reference.rkt")
+
 (require "../marker/self.rkt")
 (require "../marker/guard.rkt")
 
@@ -32,19 +34,30 @@
                                       Plot-Visualizer-Label-Placement
                                       (-> Real (Option Real)))
   (lambda [df/dx ddf/dxx placement]
-    (define (c [x : Real]) : Real
-      (cond [(real? ddf/dxx) ddf/dxx]
-            [else (or (ddf/dxx x) 0)]))
+    (define visual-sgn : Fixnum (if (current-visualizer-y-down?) -1 +1))
+    (define +one (- visual-sgn))
+    (define -one (- +one))
     
+    (define (c [x : Real]) : Real
+      (* (cond [(real? ddf/dxx) ddf/dxx]
+               [else (or (ddf/dxx x) 0)])
+         visual-sgn))
+
+    (define visual-placement
+      (if (current-visualizer-y-down?)
+          (cond [(eq? placement 'auto) 'flip]
+                [(eq? placement 'flip) 'auto]
+                [(eq? placement 'left) 'right]
+                [(eq? placement 'right) 'left]
+                [else placement])
+          placement))
+
     (λ [[param : Real]]
-      (let ([+k (if (real? df/dx) df/dx (df/dx param))])
-        (and (rational? +k)
-             (let ([-k (- +k)])
-               ;;; NOTE
-               ; the facility that draws the pin line has no knownledge about the cartesian system,
-               ; so that the resulting angle should be symmetrical about the x-axis
-               ; if the angle is computed mathematically.
-               (- (cond [(eq? placement 'auto) (if (>= (c param) 0) (atan -1 +k) (atan +1 -k))]
-                        [(eq? placement 'flip) (if (>= (c param) 0) (atan +1 -k) (atan -1 +k))]
-                        [(eq? placement 'left) (atan -1 +k)]
-                        [else                  (atan +1 -k)]))))))))
+      (define +k (if (real? df/dx) df/dx (df/dx param)))
+
+      (and (rational? +k)
+           (let ([-k (- +k)])
+             (cond [(eq? visual-placement 'auto) (if (>= (c param) 0) (atan -one +k) (atan +one -k))]
+                   [(eq? visual-placement 'flip) (if (>= (c param) 0) (atan +one -k) (atan -one +k))]
+                   [(eq? visual-placement 'left) (atan -one +k)]
+                   [else                         (atan +one -k)]))))))

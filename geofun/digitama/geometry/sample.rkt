@@ -10,7 +10,7 @@
                                    [Real Real (-> Flonum Flonum Float-Complex) Index -> Positive-Index])
   (case-lambda
     [(xmin xmax density)
-     (let ([count (exact-ceiling (* (abs (- xmax xmin)) (if (> density 0) density 2)))])
+     (let ([count (exact-ceiling (* (abs (- xmax xmin)) (if (> density 0) density 16)))])
        (max (assert count index?) 1))]
     [(xmin xmax transform density)
      (let* ([vmin (real-part (transform (real->double-flonum xmin) 0.0))]
@@ -19,7 +19,7 @@
          (cond [(> density 0) (exact->inexact density)]
                [else (let ([y/x (/ (abs (imag-part (- (transform 0.0 1.0) (transform 0.0 0.0))))
                                    (abs (real-part (- (transform 1.0 0.0) (transform 0.0 0.0)))))])
-                       (* 2.0 (max y/x 1.0)))]))
+                       (* 16.0 (max y/x 1.0)))]))
 
        (let ([count (exact-ceiling (* (abs (- vmax vmin)) fldensity))])
          (max (assert count index?) 1)))]))
