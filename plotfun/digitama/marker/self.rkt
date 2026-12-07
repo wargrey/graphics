@@ -106,14 +106,14 @@
            #:at [x : Complex +inf.0]
            #:parameter [param : (Option Real) #false]
            #:pin? [pin? : Boolean #true]
-           #:pin-length [p-length : (Option Length+%) #false] #:pin-angle [p-angle : (Option Real) +nan.0]
+           #:pin-length [p-length : (Option Length+%) #false] #:pin-angle [p-angle : (Option Real) #false]
            #:gap-length [g-length : Length+% +nan.0] #:gap-angle [g-angle : (Option Real) #false]
            #:anchor [anchor : (Option Geo-Pin-Anchor) #false]
            #:debug? [debug? : (U Boolean Pen) #false]
            [desc : Plot-Mark-Static-Description]] : Plot:Mark
     (make-plot:mark #:point x #:datum datum #:parameter param
                     #:shape shape #:desc desc #:anchor anchor
-                    #:pin (plot-mark-pin-vector pin? p-length p-angle)
+                    #:pin (plot-mark-pin-vector pin? p-length (or p-angle (if (rational? g-angle) g-angle +nan.0)))
                     #:gap (plot-mark-vector g-length (or g-angle (if (rational? p-angle) p-angle +nan.0)))
                     #:debug? debug?)))
 

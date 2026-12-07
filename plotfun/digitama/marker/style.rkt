@@ -19,7 +19,7 @@
    [color : (Option Color) #false]
    [pin-pen : (Option Pen) plot-preset-marker-pin-pen]
    [pin-length : Length+% (&% 100)]
-   [pin-angle : Real +nan.0]
+   [pin-angle : (Option Real) #false]
    [gap-length : Length+% (&: 1/3)]
    [gap-angle : (Option Real) #false]
    [anchor : Plot-Mark-Auto-Anchor plot-mark-auto-anchor]))
