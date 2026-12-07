@@ -4,9 +4,6 @@
 
 (require digimon/measure)
 
-(require geofun/stroke)
-(require geofun/fill)
-
 (require geofun/digitama/base)
 (require geofun/digitama/self)
 (require geofun/digitama/paint)

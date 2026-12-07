@@ -21,5 +21,5 @@
    [pin-length : Length+% (&% 100)]
    [pin-angle : Real +nan.0]
    [gap-length : Length+% (&: 1/3)]
-   [gap-angle : Real +nan.0]
+   [gap-angle : (Option Real) #false]
    [anchor : Plot-Mark-Auto-Anchor plot-mark-auto-anchor]))

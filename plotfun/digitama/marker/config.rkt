@@ -42,6 +42,7 @@
                                                  (plot-mark-style-pin-angle self)
                                                  pin-angle)
                 (plot-mark-fallback-vector-guard (plot-mark-style-gap-length self)
-                                                 (plot-mark-style-gap-angle self)
+                                                 (or (plot-mark-style-gap-angle self)
+                                                     (plot-mark-style-pin-angle self))
                                                  gap-angle))
         (plot-mark-vector-values (default-plot-mark-style) pin-angle gap-angle))))

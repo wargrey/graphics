@@ -77,6 +77,7 @@
 
         (define marker+cfg : (Option (Pairof Geo-Path-Prints Geo-Marker-Config))
           (and marker
+               ;;; TODO: dose it need to rotate markers
                (let-values ([(shape cfg) (geo-marker-shape+config (geo-marker-filter marker) (pen-width pen) -pi/2 #true 'center)])
                  (cons shape cfg))))
 

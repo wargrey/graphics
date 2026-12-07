@@ -84,8 +84,8 @@
              (gpath:print-end-here self)))))
 
 (define gpp-cleanse : (->* ((Listof (U GPath:Datum Float-Complex (Listof Float-Complex))))
-                                     (Float-Complex #:bezier-samples Index)
-                                     Geo-Path-Clean-Prints)
+                           (Float-Complex #:bezier-samples Index)
+                           Geo-Path-Clean-Prints)
   (lambda [footprints [pos0 0.0+0.0i] #:bezier-samples [samples 200]]
     (let traverse ([prints : (Listof (U GPath:Datum Float-Complex (Listof Float-Complex))) footprints]
                    [p-head : (Option Float-Complex) #false]
